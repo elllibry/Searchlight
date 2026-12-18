@@ -1,0 +1,26 @@
+name: Windows x64
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  portable:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - run: python windows/build.py
+      - name: Test extracted archive
+        shell: pwsh
+        run: |
+          Expand-Archive dist/Searchlight-Windows-x64.zip unpacked
+          .\unpacked\Searchlight\runtime\python.exe -X utf8 .\unpacked\Searchlight\desktop.py --smoke-test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Searchlight-Windows-x64
+          path: dist/Searchlight-Windows-x64.zip
